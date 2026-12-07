@@ -92,3 +92,24 @@ class DirectoryUI(QDialog):
             QMessageBox.information(self, "Success", f"Folder created: {folder_path}")
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to make folder: {e}, please try again.")
+
+    def mk_sub_folder(self):
+        if not self.current_folder_selected:
+            QMessageBox.warning(self, "Error", "Please select a parent folder below and try again.")
+            return
+
+        sub_folder_name = self.sub_folder_input.text().strip()
+        if not sub_folder_name:
+            QMessageBox.warning(self, "Error", "Please enter a subfolder name and try again.")
+            return
+
+        par_folder_path = self.current_folder_selected
+        sub_folder_path = os.path.join(par_folder_path, sub_folder_name)
+
+        try:
+            os.makedirs(sub_folder_path, exist_ok=True)
+            self.folders[sub_folder_path] = {'name': sub_folder_name, 'parent': par_folder_path}
+            self.update_tabtree(par_folder_path)
+            QMessageBox.information(self, "Success", f"Subfolder created: {sub_folder_path}")
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Failed to create subfolder: {e}, please try again.")
