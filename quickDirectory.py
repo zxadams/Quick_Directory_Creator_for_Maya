@@ -66,3 +66,29 @@ class DirectoryUI(QDialog):
         main_layout.addWidget(self.foldertabs)
 
         self.setLayout(main_layout)
+
+    def directory_browser(self):
+        directory_location = QFileDialog.getExistingDirectory(self, "Select Directory Location")
+        if directory_location:
+            self.current_directory = directory_location
+            self.dir_label.setText(f"Selected Directory: {directory_location}")
+
+    def mk_parent_folder(self):
+        if not self.current_directory:
+            QMessageBox.warning(self, "Error", "Please select a directory location first.")
+            return
+
+        par_folder_name = self.par_folder_input.text().strip()
+        if not par_folder_name:
+            QMessageBox.warning(self, "Error", "Please enter a parent folder name and try again.")
+            return
+
+        folder_path = os.path.join(self.current_directory, par_folder_name)
+
+        try:
+            os.makedirs(folder_path, exist_ok=True)
+            self.folders[folder_path] = {'name': par_folder_name, 'parent':None}
+            self.mk_newtab(folder_path)
+            QMessageBox.information(self, "Success", f"Folder created: {folder_path}")
+        except Exception as e:
+            QMessageBox.critical(self, "Error", f"Failed to make folder: {e}, please try again.")
