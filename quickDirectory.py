@@ -175,3 +175,26 @@ class DirectoryUI(QDialog):
                 return path
         return None
 
+    def close_tabs(self, index):
+        folder_path = None
+        for i in range(self.foldertabs.count()):
+            if index == i:
+                folder_path = self.foldertabs.tabText(i)
+                break
+
+        if not folder_path:
+            return
+
+        for path in list(self.folders.keys()):
+            if path.startswith(folder_path + os.sep):
+                del self.folders[path]
+                if path in self.tab_branches:
+                    del self.tab_branches[path]
+
+        self.foldertabs.removeTab(index)
+
+def show_directory_ui():
+    ui = DirectoryUI()
+    ui.show()
+
+show_directory_ui()
