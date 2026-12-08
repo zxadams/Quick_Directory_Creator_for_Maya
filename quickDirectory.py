@@ -113,3 +113,65 @@ class DirectoryUI(QDialog):
             QMessageBox.information(self, "Success", f"Subfolder created: {sub_folder_path}")
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to create subfolder: {e}, please try again.")
+
+    def mk_newtab(self, folder_path):
+        tabs = QWidget()
+        tabs.setObjectName(folder_path)
+        main_layout = QVBoxLayout()
+
+        tab_tree = QTreeWidget()
+        tab_tree.setHeaderHidden(True)
+        tab_tree.itemClicked.connect(self.tab_tree_clicked)
+        main_layout.addWidget(tab_tree)
+
+        tabs.setLayout(main_layout)
+        self.foldertabs.addTab(tabs, self.folders[folder_path]['name'])
+        self.tab_branches[folder_path] = tab_tree
+        self.mk_tree(folder_path)
+        self.foldertabs.setCurrentWidget(tabs)
+
+    def update_tabtree(self, folder_path):
+        for path in self.tab_branches:
+            if path == folder_path or folder_path.startswith(path + os.sep):
+                self.mk_tree(path)
+
+    def mk_tree(self, folder_path):
+        if folder_path not in self.tab_branches:
+            return
+
+        tab_tree = self.tab_branches[folder_path]
+        tab_tree.clear()
+
+        root = QTreeWidgetItem(tab_tree)
+        root.setText(0, self.folders[folder_path]['name'])
+        root.setExpanded(True)
+
+        self.nested_folders(root, folder_path)
+        tab_tree.addTopLevelItem(root)
+
+    def nested_folders(self, parent_item, par_folder_path):
+        for path, data in self.folders.items():
+            if data['parent'] == par_folder_path:
+                child_item = QTreeWidgetItem(parent_item)
+                child_item.setText(0, data['name'])
+                child_item.setExpanded(True)
+                self.nested_folders(child_item, path)
+
+    def tab_tree_clicked(self, item, column):
+        itemtext = item.text(0)
+        for path, data in self.folders.items():
+            if data['name'] == itemtext and data['parent'] == self._find_parent_path(item):
+                self.current_folder_selected = path
+                break
+
+    def _find_parent_path(self, item):
+        parent = item.parent()
+        if not parent:
+            return None
+
+        parent_text = parent.text(0)
+        for path, data in self.folders.items():
+            if data['name'] == parent_text and data['parent'] == self._find_parent_path(parent):
+                return path
+        return None
+
