@@ -1,6 +1,7 @@
 # Quick_Directory_Creator_for_Maya
 
 Link to repository:
+https://github.com/zxadams/Quick_Directory_Creator_for_Maya
 
 
 Description: 
